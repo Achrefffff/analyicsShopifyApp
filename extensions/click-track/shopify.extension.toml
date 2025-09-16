@@ -1,0 +1,42 @@
+# extensions/click-track/shopify.extension.toml
+
+uid = "288a2f34-699c-5d3f-3a94-8f0ba3b084701bf76a42"
+
+type = "web_pixel_extension"
+name = "Click Track Analytics"
+runtime_context = "strict"
+
+[customer_privacy]
+analytics = true
+marketing = true
+preferences = false
+sale_of_data = "enabled"
+
+[settings]
+type = "object"
+
+[settings.fields.apiEndpoint]
+name = "API Endpoint"
+description = "URL de votre serveur pour recevoir les événements de tracking"
+type = "single_line_text_field"
+validations = [
+  { name = "min", value = "10" },
+  { name = "max", value = "500" }
+]
+
+[settings.fields.trackingEnabled]
+name = "Tracking activé"
+description = "Activer ou désactiver le tracking des événements"
+type = "single_line_text_field"
+validations = [
+  { name = "min", value = "1" }
+]
+
+[settings.fields.shopName]
+name = "Nom de la boutique"
+description = "Nom de la boutique pour identifier la source des données"
+type = "single_line_text_field"
+validations = [
+  { name = "min", value = "1" },
+  { name = "max", value = "100" }
+]

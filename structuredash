@@ -1,0 +1,68 @@
+Structure des dossiers
+7 dossiers principaux :
+
+app/components/dashboard/
+app/components/charts/
+app/components/analytics/
+app/hooks/
+app/utils/dashboard/
+app/routes/dashboard/
+app/styles/dashboard/ (optionnel)
+
+📄 Nombre de fichiers par dossier
+Dashboard Components (6 fichiers)
+
+Layout principal
+Header avec filtres
+Sidebar navigation
+Cards de métriques (KPIs)
+Widget d'activité récente
+Widget produits populaires
+
+Charts Components (4 fichiers)
+
+Timeline/Line chart
+Pie chart (distribution événements)
+Bar chart (top produits)
+Funnel chart (conversion)
+
+Analytics Components (3 fichiers)
+
+Tableau des métriques
+Composant de filtres de dates
+Export de données
+
+Hooks (4 fichiers)
+
+Hook pour données dashboard
+Hook pour filtres
+Hook pour données temps réel
+Hook pour formatage des données
+
+Utils (3 fichiers)
+
+Formatage des données
+Calculs/helpers
+Constantes et configuration
+
+Routes (3 fichiers)
+
+Route principale dashboard
+Route analytics détaillées
+Route de configuration
+
+Styles (2 fichiers - optionnel)
+
+Styles spécifiques dashboard
+Thème/variables
+
+📊 Total estimé
+Dossiers : 7 (6 obligatoires + 1 optionnel)
+Fichiers : 25-30 fichiers au total
+Répartition :
+
+Composants : 13 fichiers
+Hooks : 4 fichiers
+Utils : 3 fichiers
+Routes : 3 fichiers
+Styles : 2 fichiers (optionnel)

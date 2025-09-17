@@ -1,4 +1,3 @@
-// app/hooks/useDashboardFilters.js
 import { useState, useCallback, useMemo } from "react";
 
 /**
@@ -10,9 +9,9 @@ export const useDashboardFilters = (initialFilters = {}) => {
     dateRange: {
       start: null,
       end: null,
-      preset: "last7days", // 'today', 'yesterday', 'last7days', 'last30days', 'last90days', 'custom'
+      preset: "last7days", 
     },
-    eventTypes: [], // ['page_view', 'product_view', 'add_to_cart', 'purchase']
+    eventTypes: [],  
     productIds: [],
     customDateRange: {
       start: null,
@@ -21,7 +20,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     ...initialFilters,
   });
 
-  // Presets de dates prédéfinis
   const datePresets = useMemo(
     () => ({
       today: {
@@ -53,7 +51,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     [],
   );
 
-  // Types d'événements disponibles
   const availableEventTypes = useMemo(
     () => [
       { value: "page_view", label: "Vues de page", color: "#3b82f6" },
@@ -66,7 +63,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     [],
   );
 
-  // Calculer la plage de dates actuelle
   const currentDateRange = useMemo(() => {
     if (filters.dateRange.preset === "custom") {
       return {
@@ -79,7 +75,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     return preset ? { start: preset.start, end: preset.end } : null;
   }, [filters.dateRange.preset, filters.customDateRange, datePresets]);
 
-  // Mettre à jour le preset de date
   const setDatePreset = useCallback((preset) => {
     setFilters((prev) => ({
       ...prev,
@@ -90,7 +85,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Définir une plage de dates personnalisée
   const setCustomDateRange = useCallback((start, end) => {
     setFilters((prev) => ({
       ...prev,
@@ -105,7 +99,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Basculer un type d'événement
   const toggleEventType = useCallback((eventType) => {
     setFilters((prev) => ({
       ...prev,
@@ -115,7 +108,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Définir tous les types d'événements
   const setEventTypes = useCallback((eventTypes) => {
     setFilters((prev) => ({
       ...prev,
@@ -123,7 +115,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Ajouter/retirer un produit des filtres
   const toggleProductId = useCallback((productId) => {
     setFilters((prev) => ({
       ...prev,
@@ -133,7 +124,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Définir les IDs de produits
   const setProductIds = useCallback((productIds) => {
     setFilters((prev) => ({
       ...prev,
@@ -141,7 +131,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     }));
   }, []);
 
-  // Réinitialiser tous les filtres
   const resetFilters = useCallback(() => {
     setFilters({
       dateRange: {
@@ -158,7 +147,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     });
   }, []);
 
-  // Vérifier si des filtres sont appliqués
   const hasActiveFilters = useMemo(() => {
     return (
       filters.eventTypes.length > 0 ||
@@ -167,7 +155,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     );
   }, [filters]);
 
-  // Formater les filtres pour l'API
   const getApiFilters = useCallback(() => {
     const apiFilters = {};
 
@@ -189,7 +176,6 @@ export const useDashboardFilters = (initialFilters = {}) => {
     return apiFilters;
   }, [currentDateRange, filters.eventTypes, filters.productIds]);
 
-  // Obtenir le label de la période sélectionnée
   const getDateRangeLabel = useCallback(() => {
     if (filters.dateRange.preset === "custom") {
       if (!filters.customDateRange.start || !filters.customDateRange.end) {
@@ -202,33 +188,26 @@ export const useDashboardFilters = (initialFilters = {}) => {
   }, [filters.dateRange.preset, filters.customDateRange, datePresets]);
 
   return {
-    // État des filtres
     filters,
     currentDateRange,
     hasActiveFilters,
 
-    // Données de référence
     datePresets,
     availableEventTypes,
 
-    // Actions pour les dates
     setDatePreset,
     setCustomDateRange,
     getDateRangeLabel,
 
-    // Actions pour les événements
     toggleEventType,
     setEventTypes,
 
-    // Actions pour les produits
     toggleProductId,
     setProductIds,
 
-    // Actions générales
     resetFilters,
     getApiFilters,
 
-    // Utilitaires
     isCustomDateRange: filters.dateRange.preset === "custom",
     selectedEventTypesCount: filters.eventTypes.length,
     selectedProductsCount: filters.productIds.length,

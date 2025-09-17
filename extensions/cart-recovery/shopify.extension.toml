@@ -1,0 +1,15 @@
+api_version = "2024-07"
+
+[[extensions]]
+uid = "38508bcb-bb37-171b-a512-8c84ff1d86a35fccf96a"
+type = "theme"
+name = "Cart Recovery"
+handle = "cart-recovery"
+
+[extensions.settings]
+[[extensions.settings.fields]]
+key = "enabled"
+name = "Enable Cart Recovery"
+description = "Enable or disable the cart recovery nudge"
+type = "boolean"
+default = true

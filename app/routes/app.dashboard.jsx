@@ -1,6 +1,6 @@
-import { useLoaderData } from "@remix-run/react";
-import pkg from "@shopify/polaris";
-const {
+import { useLoaderData, useFetcher } from "@remix-run/react";
+import { useEffect } from "react";
+import {
   Page,
   Card,
   Text,
@@ -14,13 +14,12 @@ const {
   Divider,
   ProgressBar,
   Box,
-  Icon,
-  Tooltip,
   Banner,
   EmptyState,
   Spinner,
-} = pkg;
+} from "@shopify/polaris";
 import { EventsService } from "../services/eventsService";
+import { exportDashboardToCSV } from "../utils/csvExport";
 
 export const loader = async ({ request }) => {
   try {
@@ -39,7 +38,20 @@ export const loader = async ({ request }) => {
 };
 
 export default function DashboardRoute() {
-  const { data, error } = useLoaderData();
+  const initialData = useLoaderData();
+  const fetcher = useFetcher();
+  
+  const { data, error } = fetcher.data || initialData;
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetcher.load("/app/dashboard");
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, [fetcher]);
+
+  const exportToCSV = () => exportDashboardToCSV(data);
 
   if (error) {
     return (
@@ -79,7 +91,6 @@ export default function DashboardRoute() {
     );
   }
 
-  // Préparation des données pour les graphiques et métriques
   const totalEvents = data?.overview?.totalEvents || data?.totalEvents || 0;
   const uniqueVisitors =
     data?.overview?.uniqueVisitors || data?.uniqueVisitors || 0;
@@ -88,8 +99,12 @@ export default function DashboardRoute() {
   const conversionRate = data?.conversionMetrics?.overallConversion || 0;
   const abandonedCarts = data?.abandonedCarts?.totalAbandoned || 0;
   const abandonmentRate = data?.abandonedCarts?.abandonmentRate || 0;
+  
+  const nudgeShown = data?.eventsByType?.nudge_shown || 0;
+  const nudgeDismissed = data?.eventsByType?.nudge_dismissed || 0;
+  const nudgeConverted = data?.eventsByType?.nudge_converted || 0;
+  const nudgeEffectiveness = nudgeShown > 0 ? ((nudgeConverted / nudgeShown) * 100).toFixed(2) : '0.00';
 
-  // Calcul des tendances (simulation pour l'exemple)
   const getTrendIcon = (value) => {
     if (value > 0) return "↗️";
     if (value < 0) return "↘️";
@@ -102,9 +117,8 @@ export default function DashboardRoute() {
     return "subdued";
   };
 
-  // Données pour les tableaux
   const recentActivityRows = (data?.recentActivity || []).map((activity) => [
-    <InlineStack gap="200" align="center">
+    <InlineStack gap="200" align="center" key={`event-${activity.id}`}>
       <Text variant="bodySm" as="span">
         {activity.eventType === "product_viewed"
           ? "👁️"
@@ -119,23 +133,22 @@ export default function DashboardRoute() {
       </Text>
     </InlineStack>,
     <Text variant="bodyMd" as="span">
-      {new Date(activity.timestamp).toLocaleString("fr-FR", {
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      })}
+      {new Date(activity.timestamp).toISOString().slice(0, 16).replace("T", " ")}
     </Text>,
     <Text variant="bodyMd" as="span" tone="subdued">
       {activity.visitorId?.substring(0, 8)}...
     </Text>,
     <Badge
       tone={
-        activity.eventType.includes("completed")
+        activity.eventType.includes("completed") || activity.eventType === "nudge_converted"
           ? "success"
-          : activity.eventType.includes("started")
-            ? "warning"
-            : "info"
+          : activity.eventType === "nudge_dismissed"
+            ? "critical"
+            : activity.eventType === "nudge_shown"
+              ? "warning"
+              : activity.eventType.includes("started")
+                ? "warning"
+                : "info"
       }
     >
       {activity.eventType.replace(/_/g, " ")}
@@ -147,7 +160,7 @@ export default function DashboardRoute() {
     const progressPercentage = (product.views / maxViews) * 100;
 
     return [
-      <InlineStack gap="200" align="center">
+      <InlineStack gap="200" align="center" key={`product-${product.id}`}>
         <Text variant="bodySm" as="span">
           {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "📦"}
         </Text>
@@ -170,14 +183,23 @@ export default function DashboardRoute() {
     ];
   });
 
+
+
   return (
     <Page
       title="Analytics Dashboard"
-      subtitle={`Dernière mise à jour : ${new Date().toLocaleString("fr-FR")}`}
+      subtitle="Dashboard des analytics en temps réel"
       primaryAction={{
-        content: "Actualiser",
-        onAction: () => window.location.reload(),
+        content: "Exporter CSV",
+        onAction: exportToCSV,
       }}
+      secondaryActions={[
+        {
+          content: fetcher.state === "loading" ? "Actualisation..." : "Actualiser",
+          onAction: () => fetcher.load("/app/dashboard"),
+          loading: fetcher.state === "loading",
+        },
+      ]}
     >
       <Layout>
         {/* Alerte pour les paniers abandonnés si nécessaire */}
@@ -209,11 +231,6 @@ export default function DashboardRoute() {
                     <Text variant="bodyMd" as="p" tone="subdued">
                       Événements totaux
                     </Text>
-                    <Tooltip content="Nombre total d'interactions enregistrées">
-                      <Text variant="bodySm" as="span" tone="subdued">
-                        ℹ️
-                      </Text>
-                    </Tooltip>
                   </InlineStack>
                   <InlineStack align="space-between" blockAlign="end">
                     <Text variant="heading2xl" as="h2">
@@ -236,11 +253,6 @@ export default function DashboardRoute() {
                     <Text variant="bodyMd" as="p" tone="subdued">
                       Visiteurs uniques
                     </Text>
-                    <Tooltip content="Nombre de visiteurs distincts">
-                      <Text variant="bodySm" as="span" tone="subdued">
-                        ℹ️
-                      </Text>
-                    </Tooltip>
                   </InlineStack>
                   <InlineStack align="space-between" blockAlign="end">
                     <Text variant="heading2xl" as="h2">
@@ -263,11 +275,6 @@ export default function DashboardRoute() {
                     <Text variant="bodyMd" as="p" tone="subdued">
                       Vues produits
                     </Text>
-                    <Tooltip content="Nombre de fois où vos produits ont été consultés">
-                      <Text variant="bodySm" as="span" tone="subdued">
-                        ℹ️
-                      </Text>
-                    </Tooltip>
                   </InlineStack>
                   <InlineStack align="space-between" blockAlign="end">
                     <Text variant="heading2xl" as="h2">
@@ -290,11 +297,6 @@ export default function DashboardRoute() {
                     <Text variant="bodyMd" as="p" tone="subdued">
                       Commandes finalisées
                     </Text>
-                    <Tooltip content="Nombre de commandes complétées avec succès">
-                      <Text variant="bodySm" as="span" tone="subdued">
-                        ℹ️
-                      </Text>
-                    </Tooltip>
                   </InlineStack>
                   <InlineStack align="space-between" blockAlign="end">
                     <Text variant="heading2xl" as="h2" tone="success">
@@ -493,6 +495,51 @@ export default function DashboardRoute() {
           </Grid>
         </Layout.Section>
 
+        {/* Métriques Nudge Recovery */}
+        {nudgeShown > 0 && (
+          <Layout.Section>
+            <Card>
+              <BlockStack gap="400">
+                <Text variant="headingMd" as="h3">
+                  📢 Performance Cart Recovery
+                </Text>
+                <Grid>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 4, md: 4, lg: 4, xl: 4 }}>
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd" as="p" tone="subdued">
+                        Nudges affichés
+                      </Text>
+                      <Text variant="heading2xl" as="h2">
+                        {nudgeShown.toLocaleString()}
+                      </Text>
+                    </BlockStack>
+                  </Grid.Cell>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 4, md: 4, lg: 4, xl: 4 }}>
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd" as="p" tone="subdued">
+                        Nudges convertis
+                      </Text>
+                      <Text variant="heading2xl" as="h2" tone="success">
+                        {nudgeConverted.toLocaleString()}
+                      </Text>
+                    </BlockStack>
+                  </Grid.Cell>
+                  <Grid.Cell columnSpan={{ xs: 6, sm: 4, md: 4, lg: 4, xl: 4 }}>
+                    <BlockStack gap="200">
+                      <Text variant="bodyMd" as="p" tone="subdued">
+                        Efficacité
+                      </Text>
+                      <Text variant="heading2xl" as="h2" tone="success">
+                        {nudgeEffectiveness}%
+                      </Text>
+                    </BlockStack>
+                  </Grid.Cell>
+                </Grid>
+              </BlockStack>
+            </Card>
+          </Layout.Section>
+        )}
+
         {/* Section paniers abandonnés détaillée */}
         {data?.abandonedCarts?.abandonedCarts?.length > 0 && (
           <Layout.Section>
@@ -522,7 +569,11 @@ export default function DashboardRoute() {
                     "Actions",
                   ]}
                   rows={data.abandonedCarts.abandonedCarts.map((cart) => [
-                    <InlineStack gap="200" align="center">
+                    <InlineStack
+                      gap="200"
+                      align="center"
+                      key={`cart-${cart.visitorId}`}
+                    >
                       <Text variant="bodySm" as="span">
                         👤
                       </Text>

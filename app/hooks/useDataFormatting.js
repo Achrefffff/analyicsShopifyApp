@@ -1,4 +1,3 @@
-// app/hooks/useDataFormatting.js
 import { useMemo, useCallback } from "react";
 
 /**
@@ -6,7 +5,6 @@ import { useMemo, useCallback } from "react";
  * Centralise toute la logique de formatage pour le dashboard
  */
 export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
-  // Formatters pour les nombres
   const formatters = useMemo(
     () => ({
       number: new Intl.NumberFormat(locale),
@@ -27,7 +25,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [locale, currency],
   );
 
-  // Formatter pour les dates
   const formatDate = useCallback(
     (date, options = {}) => {
       if (!date) return "";
@@ -46,7 +43,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [locale],
   );
 
-  // Formatter pour les heures
   const formatTime = useCallback(
     (date, includeSeconds = false) => {
       if (!date) return "";
@@ -62,7 +58,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [locale],
   );
 
-  // Formatter pour date + heure
   const formatDateTime = useCallback(
     (date) => {
       if (!date) return "";
@@ -71,7 +66,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatDate, formatTime],
   );
 
-  // Formatter pour les durées relatives (ex: "Il y a 5 minutes")
   const formatRelativeTime = useCallback(
     (date) => {
       if (!date) return "";
@@ -93,7 +87,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatDate],
   );
 
-  // Formater les nombres avec des unités appropriées
   const formatNumber = useCallback(
     (value, type = "default") => {
       if (value == null || value === "") return "0";
@@ -115,7 +108,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatters],
   );
 
-  // Formater les données des KPIs
   const formatKPIValue = useCallback(
     (value, type, previousValue = null) => {
       const formatted = formatNumber(value, type);
@@ -135,7 +127,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatNumber],
   );
 
-  // Formater les données pour les graphiques
   const formatChartData = useCallback(
     (data, chartType) => {
       if (!data || !Array.isArray(data)) return [];
@@ -178,7 +169,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatDate, formatNumber],
   );
 
-  // Formater l'activité récente
   const formatRecentActivity = useCallback(
     (activities) => {
       if (!activities || !Array.isArray(activities)) return [];
@@ -194,7 +184,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatRelativeTime, formatDateTime],
   );
 
-  // Obtenir le label d'un type d'événement
   const getEventTypeLabel = useCallback((eventType) => {
     const labels = {
       page_view: "Vue de page",
@@ -207,7 +196,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     return labels[eventType] || eventType;
   }, []);
 
-  // Obtenir la couleur d'un type d'événement
   const getEventTypeColor = useCallback((eventType) => {
     const colors = {
       page_view: "#3b82f6",
@@ -220,7 +208,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     return colors[eventType] || "#6b7280";
   }, []);
 
-  // Formater les données des produits populaires
   const formatTopProducts = useCallback(
     (products) => {
       if (!products || !Array.isArray(products)) return [];
@@ -245,7 +232,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatNumber],
   );
 
-  // Calculer et formater les statistiques de conversion
   const formatConversionStats = useCallback(
     (data) => {
       if (!data) return null;
@@ -259,7 +245,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
       } = data;
 
       return {
-        // Taux de conversion produit (vues produit -> ajouts panier)
         productToCart: {
           rate: productViews > 0 ? (addToCarts / productViews) * 100 : 0,
           formatted: formatNumber(
@@ -268,7 +253,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
           ),
         },
 
-        // Taux de conversion panier (ajouts panier -> achats)
         cartToPurchase: {
           rate: addToCarts > 0 ? (purchases / addToCarts) * 100 : 0,
           formatted: formatNumber(
@@ -277,7 +261,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
           ),
         },
 
-        // Taux de conversion global (vues produit -> achats)
         overall: {
           rate: productViews > 0 ? (purchases / productViews) * 100 : 0,
           formatted: formatNumber(
@@ -290,7 +273,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatNumber],
   );
 
-  // Formater les données pour l'export CSV
   const formatForExport = useCallback((data, type = "csv") => {
     if (!data || !Array.isArray(data)) return "";
 
@@ -318,7 +300,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     return JSON.stringify(data, null, 2);
   }, []);
 
-  // Grouper les données par période
   const groupByPeriod = useCallback(
     (data, period = "day") => {
       if (!data || !Array.isArray(data)) return [];
@@ -366,7 +347,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
     [formatDate, locale],
   );
 
-  // Calculer les métriques de performance
   const calculatePerformanceMetrics = useCallback(
     (data, previousData = null) => {
       if (!data) return null;
@@ -378,7 +358,6 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
       };
 
       if (previousData) {
-        // Calcul de la croissance
         const currentTotal = data.totalEvents || 0;
         const previousTotal = previousData.totalEvents || 0;
 
@@ -405,30 +384,25 @@ export const useDataFormatting = (locale = "fr-FR", currency = "EUR") => {
   );
 
   return {
-    // Formatters de base
     formatNumber,
     formatDate,
     formatTime,
     formatDateTime,
     formatRelativeTime,
 
-    // Formatters spécialisés
     formatKPIValue,
     formatChartData,
     formatRecentActivity,
     formatTopProducts,
     formatConversionStats,
 
-    // Utilitaires
     getEventTypeLabel,
     getEventTypeColor,
     groupByPeriod,
     calculatePerformanceMetrics,
 
-    // Export
     formatForExport,
 
-    // Constantes utiles
     eventTypeLabels: {
       page_view: "Vue de page",
       product_view: "Vue produit",

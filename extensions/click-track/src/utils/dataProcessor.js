@@ -1,21 +1,16 @@
-// extensions/click-track/src/utils/dataProcessor.js
 export class DataProcessor {
   constructor() {
     this.sessionId = this.generateSessionId();
   }
 
-  /**
-   * Génère un ID de session unique
-   */
+  
   generateSessionId() {
     return (
       "session_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9)
     );
   }
 
-  /**
-   * Traite un événement selon son type
-   */
+  
   processEvent(eventType, event, visitorId) {
     const baseData = this.createBaseEventData(eventType, event, visitorId);
 
@@ -40,9 +35,7 @@ export class DataProcessor {
     }
   }
 
-  /**
-   * Crée la structure de base pour tous les événements
-   */
+  
   createBaseEventData(eventType, event, visitorId) {
     return {
       id: this.generateEventId(),
@@ -64,9 +57,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'événement product_viewed
-   */
+  
   processProductViewed(baseData, event) {
     return {
       ...baseData,
@@ -87,9 +78,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'événement checkout_started
-   */
+ 
   processCheckoutStarted(baseData, event) {
     return {
       ...baseData,
@@ -113,9 +102,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'événement checkout_completed
-   */
+  
   processCheckoutCompleted(baseData, event) {
     return {
       ...baseData,
@@ -141,9 +128,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'événement collection_viewed
-   */
+ 
   processCollectionViewed(baseData, event) {
     return {
       ...baseData,
@@ -156,9 +141,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'événement cart_viewed
-   */
+  
   processCartViewed(baseData, event) {
     return {
       ...baseData,
@@ -188,9 +171,7 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Traite l'abandon de panier
-   */
+ 
   processCartAbandonment(cartState) {
     return {
       id: this.generateEventId(),
@@ -213,16 +194,11 @@ export class DataProcessor {
     };
   }
 
-  /**
-   * Génère un ID d'événement unique
-   */
   generateEventId() {
     return "evt_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
   }
 
-  /**
-   * Valide les données d'événement
-   */
+  
   validateEventData(data) {
     const required = ["id", "eventType", "visitorId", "timestamp"];
 
@@ -235,26 +211,20 @@ export class DataProcessor {
     return true;
   }
 
-  /**
-   * Nettoie et sanitise les données
-   */
+  
   sanitizeData(data) {
-    // Supprimer les propriétés nulles ou undefined
     const cleaned = JSON.parse(
       JSON.stringify(data, (key, value) => {
         return value === null || value === undefined ? undefined : value;
       }),
     );
 
-    // Limiter la taille des chaînes
     this.limitStringLength(cleaned, 1000);
 
     return cleaned;
   }
 
-  /**
-   * Limite la longueur des chaînes dans un objet
-   */
+  
   limitStringLength(obj, maxLength) {
     for (const key in obj) {
       if (typeof obj[key] === "string" && obj[key].length > maxLength) {

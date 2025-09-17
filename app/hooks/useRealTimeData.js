@@ -1,4 +1,3 @@
-// app/hooks/useRealTimeData.js
 import { useState, useEffect, useCallback, useRef } from "react";
 
 /**
@@ -20,14 +19,13 @@ export const useRealTimeData = (shopDomain, options = {}) => {
   const retryCountRef = useRef(0);
 
   const {
-    refreshInterval = 10000, // 10 secondes
+    refreshInterval = 10000,
     maxRetries = 3,
     activityLimit = 20,
     enabled = true,
-    onNewActivity = null, // Callback pour nouvelles activités
+    onNewActivity = null, 
   } = options;
 
-  // Construire l'URL pour l'activité récente
   const buildActivityUrl = useCallback(
     (limit = activityLimit) => {
       const params = new URLSearchParams({
@@ -40,7 +38,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     [shopDomain, activityLimit],
   );
 
-  // Construire l'URL pour les stats sommaires
   const buildStatsUrl = useCallback(() => {
     const params = new URLSearchParams({
       action: "stats-summary",
@@ -49,7 +46,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     return `/api/events?${params.toString()}`;
   }, [shopDomain]);
 
-  // Récupérer l'activité récente
   const fetchRecentActivity = useCallback(async () => {
     if (!shopDomain) return;
 
@@ -68,7 +64,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
 
       const data = await response.json();
 
-      // Détecter les nouvelles activités
       const previousActivityIds = recentActivity.map(
         (item) => item.id || item.timestamp,
       );
@@ -90,7 +85,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     }
   }, [shopDomain, buildActivityUrl, recentActivity, onNewActivity]);
 
-  // Récupérer les statistiques en direct
   const fetchLiveStats = useCallback(async () => {
     if (!shopDomain) return;
 
@@ -109,7 +103,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
 
       const data = await response.json();
 
-      // Calculer les visiteurs actifs (approximation basée sur l'activité récente)
       const now = new Date();
       const oneMinuteAgo = new Date(now.getTime() - 60 * 1000);
       const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
@@ -122,7 +115,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
         (activity) => new Date(activity.timestamp) > oneHourAgo,
       ).length;
 
-      // Estimer les visiteurs actifs (unique visitors dans la dernière heure)
       const activeVisitors = new Set(
         recentActivity
           .filter((activity) => new Date(activity.timestamp) > oneHourAgo)
@@ -144,23 +136,19 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     }
   }, [shopDomain, buildStatsUrl, recentActivity]);
 
-  // Mettre à jour toutes les données temps réel
   const updateRealTimeData = useCallback(async () => {
     if (!enabled || !shopDomain) return;
 
     await Promise.all([fetchRecentActivity(), fetchLiveStats()]);
   }, [enabled, shopDomain, fetchRecentActivity, fetchLiveStats]);
 
-  // Démarrer les mises à jour automatiques
   const startRealTimeUpdates = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
     }
 
-    // Première mise à jour immédiate
     updateRealTimeData();
 
-    // Puis mises à jour périodiques
     intervalRef.current = setInterval(() => {
       if (retryCountRef.current < maxRetries) {
         updateRealTimeData();
@@ -171,7 +159,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     }, refreshInterval);
   }, [updateRealTimeData, refreshInterval, maxRetries]);
 
-  // Arrêter les mises à jour automatiques
   const stopRealTimeUpdates = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -180,13 +167,11 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     setIsConnected(false);
   }, []);
 
-  // Forcer une mise à jour manuelle
   const forceUpdate = useCallback(() => {
     retryCountRef.current = 0;
     updateRealTimeData();
   }, [updateRealTimeData]);
 
-  // Obtenir les événements par type pour la dernière heure
   const getEventsByTypeLastHour = useCallback(() => {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const recentEvents = recentActivity.filter(
@@ -203,7 +188,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
       .sort((a, b) => b.count - a.count);
   }, [recentActivity]);
 
-  // Démarrer/arrêter selon les options
   useEffect(() => {
     if (enabled && shopDomain) {
       startRealTimeUpdates();
@@ -216,7 +200,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     };
   }, [enabled, shopDomain, startRealTimeUpdates, stopRealTimeUpdates]);
 
-  // Nettoyage à la déconnexion
   useEffect(() => {
     return () => {
       if (intervalRef.current) {
@@ -226,12 +209,10 @@ export const useRealTimeData = (shopDomain, options = {}) => {
   }, []);
 
   return {
-    // Données temps réel
     recentActivity,
     liveStats,
     lastUpdate,
 
-    // État de la connexion
     isConnected,
     isRetrying: retryCountRef.current > 0 && retryCountRef.current < maxRetries,
     hasError: retryCountRef.current >= maxRetries,
@@ -244,6 +225,6 @@ export const useRealTimeData = (shopDomain, options = {}) => {
     // Utilitaires
     getEventsByTypeLastHour,
     isActive: enabled && isConnected,
-    nextUpdateIn: refreshInterval, // Pour afficher un countdown si nécessaire
+    nextUpdateIn: refreshInterval, 
   };
 };

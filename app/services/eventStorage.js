@@ -1,6 +1,4 @@
-// app/services/eventStorage.js
 
-// Singleton pour partager les données entre les requêtes
 let globalStorage = null;
 
 export class EventStorage {
@@ -9,7 +7,6 @@ export class EventStorage {
       return globalStorage;
     }
     
-    // Stockage en mémoire pour l'exemple
     this.events = [];
     this.productViews = {};
     this.collectionViews = {};
@@ -20,7 +17,6 @@ export class EventStorage {
     return this;
   }
 
-  // === MÉTHODES DE BASE POUR LES ÉVÉNEMENTS ===
 
   async saveEvent(eventData) {
     const id = this.events.length + 1;
@@ -72,10 +68,8 @@ export class EventStorage {
     );
   }
 
-  // === MÉTHODES POUR LE DASHBOARD / ANALYSES ===
 
   async getGlobalStats(shopDomain, dateRange = null) {
-    // Utiliser tous les événements pour le moment
     const allEvents = this.events;
     const filteredEvents = this.filterEventsByDateRange(allEvents, dateRange);
 
@@ -119,7 +113,6 @@ export class EventStorage {
     });
   }
 
-  // === MÉTHODE SYNCHRONE INTERNE POUR VISITEURS UNIQUES ===
   getUniqueVisitorCountFromEvents(events) {
     const uniqueVisitors = new Set();
     events.forEach((event) => {
@@ -128,7 +121,6 @@ export class EventStorage {
     return uniqueVisitors.size;
   }
 
-  // Méthode publique pour le dashboard
   async getUniqueVisitorCount(shopDomain, dateRange = null) {
     const shopEvents = this.getEventsByShop(shopDomain);
     const filteredEvents = this.filterEventsByDateRange(shopEvents, dateRange);
@@ -144,7 +136,6 @@ export class EventStorage {
   }
 
   async getTopProductsByViews(shopDomain, limit = 10) {
-    // Utiliser tous les événements pour cohérence avec getGlobalStats
     const allEvents = this.events;
     const productViews = {};
     const productDetails = {};

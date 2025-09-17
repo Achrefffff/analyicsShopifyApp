@@ -1,4 +1,3 @@
-// app/services/eventsService.js
 import { EventStorage } from "./eventStorage";
 import { EventAnalyzer } from "./eventAnalyzer";
 
@@ -9,23 +8,18 @@ export class EventsService {
   }
 
   /**
-   * Traite un événement reçu depuis le Web Pixel
+   * treat un événement  depuis le Web Pixel
    */
   async processEvent(eventData, shopDomain) {
     try {
-      // Enrichir les données avec des métadonnées serveur
       const enrichedEvent = this.enrichEventData(eventData, shopDomain);
 
-      // Valider l'événement
       this.validateEvent(enrichedEvent);
 
-      // Sauvegarder l'événement
       const savedEvent = await this.storage.saveEvent(enrichedEvent);
 
-      // Analyser l'événement pour des insights
       await this.analyzer.analyzeEvent(enrichedEvent);
 
-      // Traitement spécifique par type d'événement
       await this.processEventByType(enrichedEvent);
 
       console.log(
@@ -72,7 +66,6 @@ export class EventsService {
       }
     }
 
-    // Validation du type d'événement
     const validEventTypes = [
       "product_viewed",
       "checkout_started",
@@ -80,6 +73,9 @@ export class EventsService {
       "collection_viewed",
       "cart_viewed",
       "cart_abandoned",
+      "nudge_shown",
+      "nudge_dismissed",
+      "nudge_converted",
     ];
 
     if (!validEventTypes.includes(eventData.eventType)) {
@@ -117,6 +113,18 @@ export class EventsService {
       case "cart_abandoned":
         await this.processCartAbandoned(eventData);
         break;
+
+      case "nudge_shown":
+        await this.processNudgeShown(eventData);
+        break;
+
+      case "nudge_dismissed":
+        await this.processNudgeDismissed(eventData);
+        break;
+
+      case "nudge_converted":
+        await this.processNudgeConverted(eventData);
+        break;
     }
   }
 
@@ -125,13 +133,11 @@ export class EventsService {
    */
   async processProductViewed(eventData) {
     if (eventData.product?.id) {
-      // Incrémenter le compteur de vues pour ce produit
       await this.storage.incrementProductViews(
         eventData.product.id,
         eventData.shopDomain,
       );
 
-      // Analyser les tendances de produits
       await this.analyzer.trackProductTrend(eventData.product);
 
       console.log(`📦 [EventsService] Produit vu: ${eventData.product.title}`);
@@ -139,11 +145,10 @@ export class EventsService {
   }
 
   /**
-   * Traite les débuts de checkout
+   * Treat  débuts de checkout
    */
   async processCheckoutStarted(eventData) {
     if (eventData.checkout?.id) {
-      // Créer une session de checkout
       await this.storage.createCheckoutSession({
         checkoutId: eventData.checkout.id,
         visitorId: eventData.visitorId,
@@ -164,13 +169,11 @@ export class EventsService {
    */
   async processCheckoutCompleted(eventData) {
     if (eventData.order?.id) {
-      // Marquer le checkout comme complété
       await this.storage.completeCheckoutSession(
         eventData.order.id,
         eventData.order.totalPrice,
       );
 
-      // Analyser la conversion
       await this.analyzer.trackConversion(eventData.order);
 
       console.log(
@@ -220,19 +223,15 @@ export class EventsService {
         eventData.shopDomain,
       );
 
-      // Analyser le panier abandonné pour des insights
       await this.analyzer.trackAbandonedCart(eventData.cart);
 
       console.log(`⚠️ [EventsService] Panier abandonné: ${eventData.cart.id}`);
 
-      // Optionnel : notifier un service externe (email, Slack...)
-      // await this.notifyAbandonedCart(eventData);
+      
     }
   }
 
-  /**
-   * Exemple de fonction pour notifier un service externe
-   */
+  
   async notifyAbandonedCart(eventData) {
     try {
       console.log(
@@ -245,10 +244,30 @@ export class EventsService {
     }
   }
 
-  // === NOUVELLES MÉTHODES POUR LE DASHBOARD ===
+  /**
+   * affichagenudge
+   */
+  async processNudgeShown(eventData) {
+    console.log(`📢 [EventsService] Nudge affiché pour visiteur: ${eventData.visitorId}`);
+  }
 
   /**
-   * Récupère la vue d'ensemble du dashboard
+   * Traite la fermeture 
+   */
+  async processNudgeDismissed(eventData) {
+    console.log(`❌ [EventsService] Nudge fermé par visiteur: ${eventData.visitorId}`);
+  }
+
+  /**
+   * Traite la conversion nudge (clic sur "Voir panier")
+   */
+  async processNudgeConverted(eventData) {
+    console.log(`✅ [EventsService] Nudge converti par visiteur: ${eventData.visitorId}`);
+  }
+
+
+  /**
+   * Récupère  vue d'ensemble  dashboard
    */
   async getDashboardOverview(shopDomain, options = {}) {
     try {
@@ -263,16 +282,13 @@ export class EventsService {
         `📊 [EventsService] Génération dashboard overview pour: ${shopDomain}`,
       );
 
-      // Récupérer les statistiques globales
       const globalStats = await this.storage.getGlobalStats(
         shopDomain,
         dateRange,
       );
 
-      // Calculer les KPIs principaux
       const kpis = this.calculateKPIs(globalStats);
 
-      // Formater pour le dashboard
       const dashboardData = {
         overview: {
           totalEvents: globalStats.totalEvents,
@@ -305,7 +321,7 @@ export class EventsService {
   }
 
   /**
-   * Calcule les KPIs principaux
+   * Calcule  KPIs principaux
    */
   calculateKPIs(globalStats) {
     const { eventsByType, conversionMetrics, totalEvents, uniqueVisitors } =
@@ -316,7 +332,7 @@ export class EventsService {
         value: totalEvents,
         label: "Événements totaux",
         icon: "📊",
-        trend: this.calculateTrend(totalEvents), // À implémenter selon vos besoins
+        trend: this.calculateTrend(totalEvents), 
       },
       uniqueVisitors: {
         value: uniqueVisitors,
@@ -350,6 +366,18 @@ export class EventsService {
           parseFloat(conversionMetrics.overallConversion),
         ),
       },
+      nudgeShown: {
+        value: eventsByType.nudge_shown || 0,
+        label: "Nudges affichés",
+        icon: "📢",
+        trend: this.calculateTrend(eventsByType.nudge_shown || 0),
+      },
+      nudgeConverted: {
+        value: eventsByType.nudge_converted || 0,
+        label: "Nudges convertis",
+        icon: "✅",
+        trend: this.calculateTrend(eventsByType.nudge_converted || 0),
+      },
     };
   }
 
@@ -357,8 +385,6 @@ export class EventsService {
    * Calcule la tendance (placeholder - à adapter selon vos besoins)
    */
   calculateTrend(currentValue) {
-    // Pour l'instant, retourne une tendance aléatoire
-    // Dans une vraie implémentation, vous compareriez avec la période précédente
     const randomChange = (Math.random() - 0.5) * 20;
     return {
       percentage: randomChange.toFixed(1),
@@ -435,18 +461,18 @@ export class EventsService {
    */
   getEventTypeColor(eventType) {
     const colors = {
-      product_viewed: "#3B82F6", // Blue
-      checkout_started: "#F59E0B", // Amber
-      checkout_completed: "#10B981", // Emerald
-      collection_viewed: "#8B5CF6", // Violet
-      cart_viewed: "#F97316", // Orange
-      cart_abandoned: "#EF4444", // Red
+      product_viewed: "#3B82F6", 
+      checkout_started: "#F59E0B", 
+      checkout_completed: "#10B981",
+      collection_viewed: "#8B5CF6", 
+      cart_viewed: "#F97316", 
+      cart_abandoned: "#EF4444",
     };
-    return colors[eventType] || "#6B7280"; // Gray by default
+    return colors[eventType] || "#6B7280"; 
   }
 
   /**
-   * Récupère les données pour un graphique spécifique
+   *   données pour  graphique 
    */
   async getChartData(shopDomain, chartType, options = {}) {
     const globalStats = await this.storage.getGlobalStats(
@@ -506,7 +532,6 @@ export class EventsService {
     ];
   }
 
-  // === LOGIQUE MÉTIER PANIERS ABANDONNÉS ===
   
   /**
    * Analyse les paniers abandonnés avec logique métier
@@ -518,7 +543,6 @@ export class EventsService {
     const now = new Date();
     const abandonedCarts = [];
     
-    // Analyser les paniers abandonnés par cart_viewed récent
     const cartViewedEvents = allEvents.filter(e => e.eventType === 'cart_viewed');
     console.log(`🛒 [EventsService] ${cartViewedEvents.length} événements cart_viewed trouvés`);
     
@@ -526,7 +550,6 @@ export class EventsService {
       const cartTimestamp = cartEvent.timestamp || cartEvent.serverTimestamp;
       const timeSinceCart = (now - new Date(cartTimestamp)) / (1000 * 60);
       
-      // Chercher si un checkout a été fait APRÈS ce cart_viewed
       const subsequentCheckout = allEvents.find(e => 
         e.visitorId === cartEvent.visitorId &&
         (e.eventType === 'checkout_started' || e.eventType === 'checkout_completed') &&

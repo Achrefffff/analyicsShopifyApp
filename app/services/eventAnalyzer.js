@@ -1,8 +1,6 @@
-// app/services/eventAnalyzer.js
 
 export class EventAnalyzer {
   constructor() {
-    // Stockage en mémoire pour l'exemple
     this.trends = {};
   }
 
@@ -10,7 +8,6 @@ export class EventAnalyzer {
     console.log(
       `[EventAnalyzer] Analyse de l'événement: ${eventData.eventType}`,
     );
-    // Ici tu pourrais ajouter de la logique de scoring ou d'analyse
   }
 
   async trackProductTrend(product) {
@@ -38,7 +35,6 @@ export class EventAnalyzer {
   }
 
   async getEventInsights(eventType) {
-    // Retourne des insights fictifs pour l'exemple
     return { eventType, message: `Insights pour ${eventType}` };
   }
 }

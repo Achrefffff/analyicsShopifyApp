@@ -1,8 +1,6 @@
-// app/routes/api.events.jsx - Version avec debug amélioré
 import { json } from "@remix-run/node";
 import { EventsService } from "../services/eventsService";
 
-// Headers CORS réutilisables
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -10,7 +8,6 @@ const CORS_HEADERS = {
     "Content-Type, X-Shopify-Shop-Domain, ngrok-skip-browser-warning",
 };
 
-// Gestion des requêtes POST pour les événements Shopify
 export async function action({ request }) {
   if (request.method === "OPTIONS") {
     return new Response(null, {
@@ -72,7 +69,6 @@ export async function action({ request }) {
   }
 }
 
-// Gestion des requêtes GET avec debug amélioré
 export async function loader({ request }) {
   try {
     const url = new URL(request.url);
@@ -88,7 +84,6 @@ export async function loader({ request }) {
       searchParams: Object.fromEntries(url.searchParams.entries()),
     });
 
-    // === DASHBOARD OVERVIEW (principal) ===
     if (action === "dashboard-overview") {
       if (!shopDomain) {
         console.log(
@@ -127,7 +122,6 @@ export async function loader({ request }) {
 
         const eventsService = new EventsService();
 
-        // Vérification que EventsService existe et a les bonnes méthodes
         if (!eventsService.getDashboardOverview) {
           console.error(
             "❌ [EventsAPI] getDashboardOverview n'existe pas sur EventsService",
@@ -158,7 +152,6 @@ export async function loader({ request }) {
           dashboardError,
         );
 
-        // Fallback: retourner des stats basiques
         try {
           console.log(
             "🔄 [EventsAPI] Tentative de fallback avec stats basiques",
@@ -198,7 +191,6 @@ export async function loader({ request }) {
       }
     }
 
-    // === STATS SUMMARY (simple) ===
     if (action === "stats-summary") {
       if (!shopDomain) {
         return json(
@@ -226,7 +218,6 @@ export async function loader({ request }) {
 
         console.log("📊 [EventsAPI] Stats brutes:", globalStats);
 
-        // Formatage simple si pas de méthode de formatage
         const formattedStats = eventsService.formatStatsForDashboard
           ? eventsService.formatStatsForDashboard(globalStats)
           : globalStats;
@@ -257,11 +248,10 @@ export async function loader({ request }) {
                 : undefined,
           },
           { status: 200, headers: CORS_HEADERS },
-        ); // 200 car on retourne des données par défaut
+        ); 
       }
     }
 
-    // === KPI METRICS ===
     if (action === "kpi-metrics") {
       if (!shopDomain) {
         return json(
@@ -278,9 +268,7 @@ export async function loader({ request }) {
 
         const eventsService = new EventsService();
 
-        // Vérification si la méthode existe
         if (!eventsService.getKPIMetrics) {
-          // Fallback avec stats basiques
           const globalStats = await eventsService.storage.getGlobalStats(
             shopDomain,
             dateRange,
@@ -314,7 +302,6 @@ export async function loader({ request }) {
       }
     }
 
-    // === AUTRES ENDPOINTS (inchangés mais avec plus de logs) ===
     if (action === "recent-activity") {
       if (!shopDomain) {
         return json(
@@ -384,7 +371,6 @@ export async function loader({ request }) {
       }
     }
 
-    // === HEALTH CHECK (par défaut) ===
     console.log("🩺 [EventsAPI] Health check demandé");
 
     return json(

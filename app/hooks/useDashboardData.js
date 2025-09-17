@@ -1,4 +1,3 @@
-// app/hooks/useDashboardData.js - Version avec debug complet
 import { useState, useEffect, useCallback } from "react";
 
 export const useDashboardData = (shopDomain, options = {}) => {
@@ -16,7 +15,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
     includeRecentActivity = true,
   } = options;
 
-  // Fonction pour construire l'URL avec les paramètres
   const buildApiUrl = useCallback(
     (action, additionalParams = {}) => {
       const params = new URLSearchParams({
@@ -33,7 +31,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
     [shopDomain, dateRange],
   );
 
-  // Version avec debug complet
   const fetchDashboardOverview = useCallback(async () => {
     if (!shopDomain) {
       console.log("⚠️ [useDashboardData] Pas de shopDomain fourni");
@@ -133,12 +130,10 @@ export const useDashboardData = (shopDomain, options = {}) => {
     includeRecentActivity,
   ]);
 
-  // Test de connectivité API simple
   const testApiConnection = useCallback(async () => {
     try {
       console.log("🧪 [useDashboardData] Test de connectivité API...");
 
-      // Test 1: Health check basique
       const healthResponse = await fetch("/api/events");
       console.log("🩺 Health check:", {
         status: healthResponse.status,
@@ -150,7 +145,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
         console.log("🩺 Health data:", healthData);
       }
 
-      // Test 2: Essai direct de l'endpoint stats-summary (plus simple)
       const statsUrl = buildApiUrl("stats-summary");
       console.log("📊 Test stats-summary:", statsUrl);
 
@@ -165,7 +159,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
         const statsData = await statsResponse.json();
         console.log("📊 Stats data:", statsData);
 
-        // Si stats-summary marche, utilisons ça temporairement
         if (statsData && typeof statsData === "object") {
           console.log(
             "🔄 [useDashboardData] Utilisation des stats-summary comme fallback",
@@ -181,13 +174,11 @@ export const useDashboardData = (shopDomain, options = {}) => {
     }
   }, [shopDomain, buildApiUrl]);
 
-  // Rafraîchissement manuel avec test
   const refresh = useCallback(() => {
     console.log("🔄 [useDashboardData] Refresh manuel demandé");
     fetchDashboardOverview();
   }, [fetchDashboardOverview]);
 
-  // Fonction de debug pour tester différents endpoints
   const debugApi = useCallback(async () => {
     const endpoints = [
       "stats-summary",
@@ -226,7 +217,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
     }
   }, [shopDomain, buildApiUrl]);
 
-  // Effet principal
   useEffect(() => {
     console.log("🚀 [useDashboardData] useEffect principal déclenché:", {
       shopDomain,
@@ -234,9 +224,7 @@ export const useDashboardData = (shopDomain, options = {}) => {
     });
 
     if (shopDomain) {
-      // Essayons d'abord le test de connectivité, puis la récupération normale
       testApiConnection().then(() => {
-        // Si le test n'a pas déjà chargé les données, essayons l'endpoint principal
         if (loading) {
           fetchDashboardOverview();
         }
@@ -245,9 +233,8 @@ export const useDashboardData = (shopDomain, options = {}) => {
       setLoading(false);
       setError("Shop domain is required");
     }
-  }, [shopDomain, dateRange]); // Retirer fetchDashboardOverview d'ici pour éviter les boucles
+  }, [shopDomain, dateRange]); 
 
-  // Auto-refresh
   useEffect(() => {
     if (!autoRefresh || !shopDomain) return;
 
@@ -265,7 +252,6 @@ export const useDashboardData = (shopDomain, options = {}) => {
     };
   }, [autoRefresh, refreshInterval, shopDomain]);
 
-  // Ajout d'une fonction de debug exposée
   const debug = useCallback(() => {
     console.log("🐛 [useDashboardData] État actuel:", {
       shopDomain,
@@ -279,17 +265,14 @@ export const useDashboardData = (shopDomain, options = {}) => {
   }, [shopDomain, loading, error, data, lastUpdated, debugApi]);
 
   return {
-    // Données principales
     data,
     loading,
     error,
     lastUpdated,
 
-    // Actions
     refresh,
-    debug, // Nouvelle fonction de debug
+    debug, 
 
-    // Utilitaires
     isReady: !loading && !error && data,
     isEmpty: !loading && !error && (!data || data.totalEvents === 0),
   };

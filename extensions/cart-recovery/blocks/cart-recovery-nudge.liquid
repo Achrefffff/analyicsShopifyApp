@@ -1,0 +1,300 @@
+
+<div 
+  id="cart-recovery-nudge-{{ block.id }}"
+  class="cart-recovery-nudge"
+  style="display: none;"
+  data-nudge-delay="{{ block.settings.nudge_delay | default: 30 }}"
+  data-countdown-minutes="{{ block.settings.countdown_minutes | default: 15 }}"
+>
+  <div class="nudge-container">
+    <!-- Icône et titre -->
+    <div class="nudge-header">
+      <span class="nudge-icon">🛒</span>
+      <h3 class="nudge-title">{{ block.settings.nudge_title | default: "Votre panier vous attend !" }}</h3>
+    </div>
+
+    <!-- Message principal -->
+    <div class="nudge-content">
+      <p class="nudge-message">{{ block.settings.nudge_message | default: "Ne perdez pas vos articles favoris" }}</p>
+      
+      <!-- Compte à rebours -->
+      {% if block.settings.show_countdown %}
+        <div class="nudge-countdown">
+          <span class="countdown-label">{{ block.settings.countdown_label | default: "Offre expire dans :" }}</span>
+          <span class="countdown-timer" id="countdown-{{ block.id }}">{{ block.settings.countdown_minutes }}:00</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Actions -->
+    <div class="nudge-actions">
+      <a href="/cart" class="nudge-btn nudge-btn-primary" onclick="trackNudgeConversion('{{ block.id }}')">
+        {{ block.settings.button_text | default: "Voir mon panier" }}
+      </a>
+      <button class="nudge-btn nudge-btn-secondary" onclick="dismissNudge('{{ block.id }}')">
+        {{ block.settings.dismiss_text | default: "Plus tard" }}
+      </button>
+    </div>
+
+    <button class="nudge-close" onclick="dismissNudge('{{ block.id }}')" aria-label="Fermer">×</button>
+  </div>
+</div>
+
+<style>
+  .cart-recovery-nudge {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    max-width: 400px;
+    width: 90%;
+  }
+
+  .nudge-container {
+    background: {{ block.settings.background_color | default: '#ffffff' }};
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    position: relative;
+    text-align: center;
+    animation: nudgeSlideIn 0.3s ease-out;
+  }
+
+  @keyframes nudgeSlideIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .nudge-header {
+    margin-bottom: 16px;
+  }
+
+  .nudge-icon {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .nudge-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: {{ block.settings.text_color | default: '#333333' }};
+  }
+
+  .nudge-content {
+    margin-bottom: 20px;
+  }
+
+  .nudge-message {
+    margin: 0 0 12px 0;
+    color: {{ block.settings.text_color | default: '#666666' }};
+    font-size: 14px;
+  }
+
+  .nudge-countdown {
+    background: {{ block.settings.accent_color | default: '#ff6b6b' }};
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .countdown-timer {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .nudge-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .nudge-btn {
+    padding: 12px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    min-width: 120px;
+  }
+
+  .nudge-btn-primary {
+    background: {{ block.settings.button_color | default: '#007cba' }};
+    color: white;
+  }
+
+  .nudge-btn-primary:hover {
+    background: {{ block.settings.button_color | default: '#005a87' }};
+    transform: translateY(-1px);
+  }
+
+  .nudge-btn-secondary {
+    background: transparent;
+    color: {{ block.settings.text_color | default: '#666666' }};
+    border: 1px solid #ddd;
+  }
+
+  .nudge-btn-secondary:hover {
+    background: #f5f5f5;
+  }
+
+  .nudge-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+  }
+
+  .nudge-close:hover {
+    color: #333;
+  }
+
+  /* Overlay sombre derrière le popup */
+  .cart-recovery-nudge::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+  }
+
+  @media (max-width: 480px) {
+    .cart-recovery-nudge {
+      width: 95%;
+    }
+    
+    .nudge-container {
+      padding: 20px;
+    }
+    
+    .nudge-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Cart Recovery Nudge",
+  "target": "section",
+  "javascript": "cart-recovery-nudge.js",
+  "enabled_on": {
+    "templates": ["product", "collection", "index", "cart"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "📝 Messages"
+    },
+    {
+      "type": "text",
+      "id": "nudge_title",
+      "label": "Titre principal",
+      "default": "Votre panier vous attend !"
+    },
+    {
+      "type": "textarea",
+      "id": "nudge_message",
+      "label": "Message de rappel",
+      "default": "Ne perdez pas vos articles favoris"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Texte du bouton principal",
+      "default": "Voir mon panier"
+    },
+    {
+      "type": "text",
+      "id": "dismiss_text",
+      "label": "Texte du bouton secondaire",
+      "default": "Plus tard"
+    },
+    {
+      "type": "header",
+      "content": "⏰ Timing & Comportement"
+    },
+    {
+      "type": "range",
+      "id": "nudge_delay",
+      "label": "Délai d'apparition (secondes)",
+      "min": 10,
+      "max": 180,
+      "step": 5,
+      "default": 30,
+      "info": "Temps avant que le popup n'apparaisse"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Afficher le compte à rebours",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Label du compte à rebours",
+      "default": "Offre expire dans :"
+    },
+    {
+      "type": "range",
+      "id": "countdown_minutes",
+      "label": "Durée du compte à rebours (minutes)",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "🎨 Apparence"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Couleur de fond",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Couleur du texte",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Couleur du bouton principal",
+      "default": "#007cba"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Couleur d'accent (compte à rebours)",
+      "default": "#ff6b6b"
+    }
+  ]
+}
+{% endschema %}

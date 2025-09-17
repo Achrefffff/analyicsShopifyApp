@@ -7,17 +7,14 @@
   data-countdown-minutes="{{ block.settings.countdown_minutes | default: 15 }}"
 >
   <div class="nudge-container">
-    <!-- Icône et titre -->
     <div class="nudge-header">
       <span class="nudge-icon">🛒</span>
       <h3 class="nudge-title">{{ block.settings.nudge_title | default: "Votre panier vous attend !" }}</h3>
     </div>
 
-    <!-- Message principal -->
     <div class="nudge-content">
       <p class="nudge-message">{{ block.settings.nudge_message | default: "Ne perdez pas vos articles favoris" }}</p>
       
-      <!-- Compte à rebours -->
       {% if block.settings.show_countdown %}
         <div class="nudge-countdown">
           <span class="countdown-label">{{ block.settings.countdown_label | default: "Offre expire dans :" }}</span>
@@ -26,7 +23,6 @@
       {% endif %}
     </div>
 
-    <!-- Actions -->
     <div class="nudge-actions">
       <a href="/cart" class="nudge-btn nudge-btn-primary" onclick="trackNudgeConversion('{{ block.id }}')">
         {{ block.settings.button_text | default: "Voir mon panier" }}

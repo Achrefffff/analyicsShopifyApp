@@ -238,7 +238,7 @@ export default function DashboardRoute() {
                     </Text>
                     <InlineStack gap="100" blockAlign="center">
                       <Text variant="bodyMd" as="span" tone={getTrendColor(5)}>
-                        {getTrendIcon(5)} 5%
+                        {getTrendIcon(5)} 
                       </Text>
                     </InlineStack>
                   </InlineStack>
@@ -260,7 +260,7 @@ export default function DashboardRoute() {
                     </Text>
                     <InlineStack gap="100" blockAlign="center">
                       <Text variant="bodyMd" as="span" tone={getTrendColor(12)}>
-                        {getTrendIcon(12)} 12%
+                        {getTrendIcon(12)} 
                       </Text>
                     </InlineStack>
                   </InlineStack>
@@ -282,7 +282,7 @@ export default function DashboardRoute() {
                     </Text>
                     <InlineStack gap="100" blockAlign="center">
                       <Text variant="bodyMd" as="span" tone={getTrendColor(8)}>
-                        {getTrendIcon(8)} 8%
+                        {getTrendIcon(8)} 
                       </Text>
                     </InlineStack>
                   </InlineStack>
@@ -304,7 +304,7 @@ export default function DashboardRoute() {
                     </Text>
                     <InlineStack gap="100" blockAlign="center">
                       <Text variant="bodyMd" as="span" tone={getTrendColor(15)}>
-                        {getTrendIcon(15)} 15%
+                        {getTrendIcon(15)} 
                       </Text>
                     </InlineStack>
                   </InlineStack>

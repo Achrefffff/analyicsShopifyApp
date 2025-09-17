@@ -208,7 +208,7 @@ class CartRecoveryNudge {
 
   async trackNudgeEvent(eventName, properties = {}) {
     try {
-      const apiEndpoint = 'https://83d1c2905bbf.ngrok-free.app/api/events';
+      const apiEndpoint = "https://355b31cfbe6f.ngrok-free.app/api/events";
       
       console.log('[CartRecovery] URL utilisée:', apiEndpoint);
       

@@ -1,0 +1,63 @@
+
+api_version = "2024-07"  
+
+[[extensions]]
+name = "Smart Upsell Analytics"
+handle = "smart-upsell"
+type = "ui_extension"
+uid = "8788995a-e307-d087-362e-baa547bb1a3942072b1e"
+
+
+[[extensions.targeting]]
+module = "./src/Checkout.js"
+target = "purchase.checkout.block.render"
+
+[extensions.capabilities]
+api_access = true
+
+network_access = true
+
+block_progress = false
+
+
+
+[extensions.settings]
+[[extensions.settings.fields]]
+key = "max_products"
+type = "number_integer"
+name = "Nombre max de produits à proposer"
+description = "Maximum de produits à afficher (1-5)"
+default = 3  
+
+  [[extensions.settings.fields.validations]]
+  name = "min"
+  value = "1"
+  
+  [[extensions.settings.fields.validations]]
+  name = "max"
+  value = "5"
+
+[[extensions.settings.fields]]
+key = "title"
+type = "single_line_text_field"
+name = "Titre de la section"
+description = "Titre affiché au-dessus des produits"
+default = "Produits recommandés pour vous" 
+
+  [[extensions.settings.fields.validations]]
+  name = "max"
+  value = "50"
+
+[[extensions.settings.fields]]
+key = "enabled"
+type = "boolean"
+name = "Activer les recommandations"
+description = "Afficher les produits recommandés au checkout"
+default = true
+
+[[extensions.settings.fields]]
+key = "layout"
+type = "single_line_text_field"
+name = "Style d'affichage"
+description = "compact ou detaille"
+default = "compact"
